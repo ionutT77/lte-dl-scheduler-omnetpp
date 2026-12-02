@@ -21,6 +21,9 @@ opp_runall -j12 ./lte_sched -u Cmdenv -c Weighted   # all 20 runs (4 loads × 5 
 
 Add `--**.generator.maxSimTime=5s` for a quick 5 s test run.
 
+## Graph
+After the `Weighted` runs, from `lte_sched/`: `python plot_delay.py` → `results/delay_vs_load.png`.
+
 ## Notes
 - `.ned` / `.ini` changes need no rebuild; `.cc` / `.h` changes do.
 - A run ends at 40 s of simulated time (`maxSimTime`). Delays are saved only after the 1 s warm-up.
