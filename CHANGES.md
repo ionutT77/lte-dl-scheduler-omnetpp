@@ -38,6 +38,7 @@ Every change in the code is marked with a `// CHANGE:` comment (`# CHANGE:` in t
 
 ## omnetpp.ini
 - `sim-time-limit` is removed; the run ends at `maxSimTime`.
+- `cpu-time-limit` is disabled, because it stopped GUI runs before the end.
 - New: `warmup-period = 1s`, `repeat = 5` and `nrOfChannels = 30`.
 - `Sched1`: 3 users, load 0.5. This replaces the old fixed `sendIaTime = 0.2 ms`.
 - New `Weighted` config: 10 users (HP W=8, MP W=2, LP W=1), loads 0.3 to 0.9.
