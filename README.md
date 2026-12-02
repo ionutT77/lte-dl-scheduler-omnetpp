@@ -42,6 +42,14 @@ All except Fixed use the same per-RB auction: the user with the highest priority
 
 Each point is the mean of 5 independent runs with a 95% confidence interval.
 
+## Results
+
+First result, with the WRR scheduler (10 users, 30 RBs, `Weighted` config, 5 seeds per load):
+
+![Mean packet delay vs network load per priority class, WRR](docs/delay_vs_load.png)
+
+Up to 70% load the 30 RBs are enough for everyone, so all classes wait about 0.5 ms, which is half a TTI on average. At 90% load the RBs run short and the weights decide: high-priority users stay at 0.50 ms, medium-priority users reach 0.52 ms and low-priority users reach 0.74 ms. Regenerate the graph with `python plot_delay.py` from `lte_sched/`.
+
 ## Repository layout
 
 ```text
