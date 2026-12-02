@@ -23,6 +23,12 @@ simple Scheduler
         //volatile 
         double schedulingPeriod @unit(ms) = default(1 ms);
         int gateSize;//me, dt
+        // CHANGE: number of radio channels B (30), now set from the network/ini instead of the code.
+        int nrOfChannels = default(30);
+        // CHANGE: optional limit of blocks per user per cycle, the same for everyone (0 = no limit).
+        int maxBlocksPerUser = default(0);
+        // CHANGE: if true, the limit for user i is its weight W[i] instead.
+        bool limitByWeight = default(false);
 
     gates:
         output txScheduling[gateSize];

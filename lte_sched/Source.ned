@@ -20,6 +20,10 @@ simple Source
 {
      parameters:
          double sendIaTime @unit(ms) = default(10 ms);
+         // CHANGE: number of packets created at each generation event.
+         int nrPackets = default(1);
+         // CHANGE: MAX_SiM, the simulation stops after this time.
+         double maxSimTime @unit(s) = default(40s);
         //volatile double generatorPeriod @unit(ms) = default(100ms);
       //  @display("i=block/source");
     gates:

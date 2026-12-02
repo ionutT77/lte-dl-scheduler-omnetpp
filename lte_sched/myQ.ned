@@ -19,7 +19,8 @@
 simple MyQ
 {
     parameters: 
-        int qlp;
+        // CHANGE: given a default value, otherwise the simulation stops asking for it. It is not used.
+        int qlp = default(0);
       gates:
         input rxScheduling;
         input rxPackets;

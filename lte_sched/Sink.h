@@ -17,6 +17,8 @@
 #define __SCHED_TST_SINK_H_
 
 #include <omnetpp.h>
+// CHANGE: needed for the list of per-user statistics.
+#include <vector>
 
 using namespace omnetpp;
 
@@ -27,9 +29,14 @@ class Sink : public cSimpleModule
 {
 private:
   //  simsignal_t lifetimeSignal;
+    // CHANGE: delay statistics, one per user and one for all users together.
+    std::vector<cStdDev> delayStats;
+    cStdDev totalStats;
   protected:
     virtual void initialize();
     virtual void handleMessage(cMessage *msg);
+    // CHANGE: called at the end of the run to save the statistics.
+    virtual void finish();
 };
 
 #endif

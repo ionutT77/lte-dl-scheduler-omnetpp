@@ -19,13 +19,21 @@ import Scheduler;
 network RadioSch2
 {
 parameters:
-int usersCount; 
-//= default(3);
+// CHANGE: default of 3 users added (later 10).
+int usersCount = default(3);
 //incepem cu 3 , mai apoi pot pune 10, pentru a putea urmari flow-ul
+// CHANGE: the main simulation values now live in one place, so scheduler and users always agree.
+int nrOfChannels = default(30);                     // B, number of radio channels (CHANGE: 30 instead of 10)
+double schedulingPeriod @unit(ms) = default(1ms);   // TB, one scheduling cycle
+double load = default(0.5);                         // network load, between 0 and 1
+int nrPackets = default(1);                         // packets per generation event
 
 submodules:
 scheduler: Scheduler {
     gateSize = parent.usersCount;
+    // CHANGE: the scheduler takes B and TB from the network.
+    nrOfChannels = parent.nrOfChannels;
+    schedulingPeriod = parent.schedulingPeriod;
 //@display("p=120,40");
 }
 sink: Sink {
@@ -33,6 +41,11 @@ gateSize = parent.usersCount;
 //@display("p=120,200");
 }
 user[usersCount]: User {
+    nrPackets = parent.nrPackets;
+    // CHANGE: time between packets computed from the load, with the formula from Source.cc:
+    // sendingTime = (nrUsers*nrPackets*PacketLength*schedulingCycle)/(netwload*nr_of_channels)
+    sendIaTime = parent.usersCount * parent.nrPackets * parent.schedulingPeriod
+                 / (parent.load * parent.nrOfChannels);
 //@display("p=40,120");
 }
 connections: 
