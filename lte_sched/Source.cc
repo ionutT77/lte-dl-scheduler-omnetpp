@@ -86,14 +86,3 @@ void Source::handleMessage(cMessage *msg)
 }
 
 
-/*
-void Source::initialize()
-{
-    // TODO - Generated method body
-}
-
-void Source::handleMessage(cMessage *msg)
-{
-    // TODO - Generated method body
-}
-*/
