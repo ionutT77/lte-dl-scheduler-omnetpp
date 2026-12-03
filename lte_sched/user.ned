@@ -21,9 +21,7 @@ module User
     	//@display("i=block/user");
 
    // @display("bgb=90,160");
-        // CHANGE: weight W[i] of this user, set per user in the ini (HP=8, MP=2, LP=1).
         int weight = default(1);
-        // CHANGE: traffic values passed down from the network to the generator.
         int nrPackets = default(1);
         double sendIaTime @unit(ms);
 
@@ -33,7 +31,6 @@ module User
         input rxScheduling;
 
     submodules:
-        // CHANGE: the generator gets its traffic values from the user.
         generator: Source {
             sendIaTime = parent.sendIaTime;
             nrPackets = parent.nrPackets;

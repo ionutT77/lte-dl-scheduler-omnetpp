@@ -33,15 +33,12 @@ Scheduler::~Scheduler()
 void Scheduler::initialize()
 {
     NrUsers = par("gateSize").intValue();
-    // CHANGE: the number of radio channels (B) is now read from the NED/ini instead of being fixed in the code (default 30).
     NrOfChannels = par("nrOfChannels").intValue();
 
-    // CHANGE: the arrays are sized to the real number of users, so we are no longer limited to 10 users.
     q.assign(NrUsers, 0);
     NrBlocks.assign(NrUsers, 0);
     tLast.assign(NrUsers, 0);
 
-    // CHANGE: each user's weight W[i] (HP/MP/LP) is read once at start, from the user module.
     W.resize(NrUsers);
     for (int i = 0; i < NrUsers; i++)
         W[i] = getParentModule()->getSubmodule("user", i)->par("weight").intValue();
@@ -52,9 +49,6 @@ void Scheduler::initialize()
 
 void Scheduler::handleMessage(cMessage *msg)
 {
-    // CHANGE: a queue-length report is handled here and the function returns right away.
-    // The old loop kept using msg after deleting it, which could crash the simulation.
-    // The gate index tells us which user sent the report, so no loop is needed.
     if (msg->arrivedOn("rxInfo")) {
         int i = msg->getArrivalGate()->getIndex();
         q[i] = (int)msg->par("ql_info").longValue();
@@ -65,11 +59,9 @@ void Scheduler::handleMessage(cMessage *msg)
 
     // From here on, msg == selfMsg: one scheduling cycle (one TTI).
 
-    // CHANGE: every cycle starts with no blocks given.
     for (int i = 0; i < NrUsers; i++)
         NrBlocks[i] = 0;
 
-    // CHANGE: the scheduling algorithm (Weighted Round Robin, the only one for now).
     // Each block goes to the user with the highest priority p[i].
     // It stops when all blocks are given or all queues are empty.
     // qRem is a local copy of the queue lengths, so a user never gets more blocks than it has packets.
@@ -84,7 +76,6 @@ void Scheduler::handleMessage(cMessage *msg)
 
     for (int i = 0; i < NrUsers; i++) {
         if (NrBlocks[i] > 0) {
-            // CHANGE: remember when user i was last served (used by WRR).
             tLast[i] = simTime();
             cMessage *cmd = new cMessage("cmd");
             cmd->addPar("nrBlocks");
@@ -93,12 +84,9 @@ void Scheduler::handleMessage(cMessage *msg)
         }
     }
 
-    // CHANGE: the period is converted to seconds. Before, "1 ms" was read as 1 and became 1 second.
     scheduleAt(simTime() + par("schedulingPeriod").doubleValueInUnit("s"), selfMsg);
 }
 
-// CHANGE: new function. It returns the user with the highest priority p[i] that still has packets,
-// or -1 if nobody has data. WRR priority: p[i] = W[i] * (time since user i was last served).
 int Scheduler::pickUser(const std::vector<int>& qRem, bool useCap)
 {
     int cap = par("maxBlocksPerUser").intValue();
@@ -111,7 +99,6 @@ int Scheduler::pickUser(const std::vector<int>& qRem, bool useCap)
         int limit = byWeight ? W[i] : cap;                       // optional limit of blocks per user per cycle
         if (useCap && limit > 0 && NrBlocks[i] >= limit) continue;
         double age = now - tLast[i].dbl();                       // time since user i was last served
-        // CHANGE: only Weighted Round Robin is kept for now; the other algorithms were removed.
         double p = W[i] * age;
         if (p > bestP) { bestP = p; best = i; }                  // on a tie, the lower index wins
     }

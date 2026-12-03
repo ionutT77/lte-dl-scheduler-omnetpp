@@ -20,7 +20,6 @@ Define_Module(Sink);
 void Sink::initialize()
 {
    // lifetimeSignal = registerSignal("lifetime");
-    // CHANGE: one delay statistic per user, plus one for the whole system.
     int n = par("gateSize").intValue();
     delayStats.resize(n);
     for (int i = 0; i < n; i++)
@@ -31,9 +30,7 @@ void Sink::initialize()
 void Sink::handleMessage(cMessage *msg)
 {
     simtime_t lifetime = simTime() - msg->getCreationTime();
-    // CHANGE: the arrival gate index tells us which user sent the packet.
     int i = msg->getArrivalGate()->getIndex();
-    // CHANGE: the delay is saved only after the warm-up period, when the queues are no longer empty.
     if (simTime() >= getSimulation()->getWarmupPeriod()) {
         delayStats[i].collect(lifetime.dbl());
         totalStats.collect(lifetime.dbl());
@@ -43,8 +40,6 @@ void Sink::handleMessage(cMessage *msg)
       delete msg;
 }
 
-// CHANGE: new function. At the end of the run it writes count, mean, min and max delay
-// for each user and for the whole system into the results.
 void Sink::finish()
 {
     for (auto& s : delayStats) s.record();

@@ -17,7 +17,6 @@
 #define __SCHED_TST_SCHEDULER_H_
 
 #include <omnetpp.h>
-// CHANGE: needed for the per-user lists.
 #include <vector>
 
 using namespace omnetpp;
@@ -34,13 +33,10 @@ private:
     cMessage *selfMsg;
     int NrUsers;
     int NrOfChannels;
-    // CHANGE: fixed arrays of 10 replaced with lists sized to the number of users.
     std::vector<int> q;            // queue lengths reported by the users
     std::vector<int> NrBlocks;     // blocks given to each user in this cycle
-    // CHANGE: new inputs for the WRR algorithm.
     std::vector<int> W;            // weight W[i] of each user (HP/MP/LP)
     std::vector<simtime_t> tLast;  // last time user i was served
-    // CHANGE: picks the user that wins the next block.
     int pickUser(const std::vector<int>& qRem, bool useCap);
   protected:
     virtual void initialize();

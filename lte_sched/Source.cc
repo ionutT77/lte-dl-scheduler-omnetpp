@@ -42,21 +42,17 @@ void Source::handleMessage(cMessage *msg)
 {
     ASSERT(msg == sendMessageEvent);
 
-    // CHANGE: the simulation ends after maxSimTime (the MAX_SiM value, set in the ini).
     if (simTime() >= par("maxSimTime").doubleValueInUnit("s"))
         endSimulation();
 
-    // CHANGE: each generation event now creates nrPackets jobs, not just one.
     int nrPackets = par("nrPackets").intValue();
     for (int j = 0; j < nrPackets; j++) {
         cMessage *job = new cMessage("job");
-        // CHANGE: each job carries its packet length, always 1 (fixed-length packets).
         job->addPar("PacketLength");
         job->par("PacketLength").setLongValue(1);
         send(job, "txPackets");
     }
 
-    // CHANGE: the time is converted to seconds. Before, "3 ms" was read as 3 and became 3 seconds.
     double sendingTime = par("sendIaTime").doubleValueInUnit("s");
 
    // if(simTime() >= MAX_SiM) endSimulation();

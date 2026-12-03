@@ -31,12 +31,8 @@ void MyQ::handleMessage(cMessage *msg)
     if (msg->arrivedOn("rxPackets")){
         queue.insert(msg);
     } else if (msg->arrivedOn("rxScheduling")){
-        // CHANGE: the number of blocks is read before the message is deleted,
-        // using the same name ("nrBlocks") the scheduler writes.
         int nrOfRadioBlocks = (int)msg->par("nrBlocks").longValue();
         delete msg;
-        // CHANGE: the queue now sends only as many packets as blocks it got (1 packet per block),
-        // instead of emptying the whole queue. It stops early if the queue runs out.
         for (int j = 0; j < nrOfRadioBlocks && !queue.isEmpty(); j++) {
           msg = (cMessage *)queue.pop();
           send(msg, "txPackets");
