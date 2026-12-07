@@ -13,13 +13,13 @@ flowchart LR
     subgraph USER["user[i] — K users, weight W[i]"]
         GEN["Generator<br/>Poisson arrivals"] --> QUEUE["UserQueue<br/>FIFO buffer"]
     end
-    QUEUE -- "QueueInfo (length)" --> SCHED["Scheduler<br/>30 RBs every 1 ms"]
+    QUEUE -- "QueueInfo (length)" --> SCHED["Scheduler<br/>12 RBs every 1 ms"]
     SCHED -- "Grant (m packets)" --> QUEUE
     QUEUE -- "DataPacket × m" --> SINK["Sink<br/>delay statistics"]
 ```
 
 - **Users:** each one is a generator (Poisson traffic) feeding a FIFO queue. The network has K users (2 for the first tests, 10 for the experiments).
-- **Scheduler:** every TTI (1 ms) it shares B = 30 resource blocks (RBs) among the users and tells each user how many packets to send. A won RB carries 1–3 fixed-length packets, depending on the user's link quality for that RB (CQI-like value 1–15, redrawn every TTI).
+- **Scheduler:** every TTI (1 ms) it shares B = 12 resource blocks (RBs) among the users and tells each user how many packets to send. A won RB carries 1–3 fixed-length packets, depending on the user's link quality for that RB (CQI-like value 1–15, redrawn every TTI).
 - **Sink:** receives the packets, deletes them and records delay per user, per priority class and for the whole system: count, mean, min and max.
 
 ### Scheduling algorithms
@@ -44,11 +44,28 @@ Each point is the mean of 5 independent runs with a 95% confidence interval.
 
 ## Results
 
-First result, with the WRR scheduler (10 users, 30 RBs, `Weighted` config, 5 seeds per load):
+Both results use the WRR scheduler with 10 users (`Weighted` config, 5 seeds per load). Error bars show ±1 standard deviation.
+
+### Bursty traffic: 12 RBs, 8 packets per burst (current settings)
+
+![Mean packet delay vs network load per priority class, WRR, bursty traffic](docs/delay_vs_load_burst.png)
+
+Each user generates 8 packets at once. Two bursts in the same TTI need 16 RBs and only 12 exist, so the weights matter even at low load:
+
+| Load | HP (W=8) | MP (W=2) | LP (W=1) |
+| --- | --- | --- | --- |
+| 0.3 | 0.56 ms | 0.64 ms | 0.69 ms |
+| 0.5 | 0.61 ms | 0.82 ms | 0.97 ms |
+| 0.7 | 0.67 ms | 1.20 ms | 1.75 ms |
+| 0.9 | 0.75 ms | 2.51 ms | 6.99 ms |
+
+Regenerate the graph with `python plot_delay.py` from `lte_sched/`.
+
+### Smooth traffic: 30 RBs, 1 packet at a time (first version)
 
 ![Mean packet delay vs network load per priority class, WRR](docs/delay_vs_load.png)
 
-Up to 70% load the 30 RBs are enough for everyone, so all classes wait about 0.5 ms, which is half a TTI on average. At 90% load the RBs run short and the weights decide: high-priority users stay at 0.50 ms, medium-priority users reach 0.52 ms and low-priority users reach 0.74 ms. Regenerate the graph with `python plot_delay.py` from `lte_sched/`.
+Up to 70% load the 30 RBs are enough for everyone, so all classes wait about 0.5 ms, which is half a TTI on average. At 90% load the RBs run short and the weights decide: high-priority users stay at 0.50 ms, medium-priority users reach 0.52 ms and low-priority users reach 0.74 ms.
 
 ## Repository layout
 

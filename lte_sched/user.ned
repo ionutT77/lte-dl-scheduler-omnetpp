@@ -24,6 +24,8 @@ module User
         int weight = default(1);
         int nrPackets = default(1);
         double sendIaTime @unit(ms);
+        // CHANGE: stop time of the simulation, received from the network.
+        double maxSimTime @unit(s);
 
     gates:
         output txPackets;
@@ -34,6 +36,8 @@ module User
         generator: Source {
             sendIaTime = parent.sendIaTime;
             nrPackets = parent.nrPackets;
+            // CHANGE: the stop time is passed down to the generator, which ends the simulation.
+            maxSimTime = parent.maxSimTime;
         }
 
         myqq: MyQ;

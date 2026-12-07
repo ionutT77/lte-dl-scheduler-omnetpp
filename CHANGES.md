@@ -1,6 +1,14 @@
 # Changes
 
-Every change in the code is marked with a `// CHANGE:` comment (`# CHANGE:` in the ini).
+The latest changes are marked in the code with a `CHANGE:` comment.
+
+## Latest: bursty traffic (teacher's suggestion)
+- `omnetpp.ini`: `nrOfChannels` is 12 instead of 30.
+- `RadioSch.ned`: `nrPackets` is 8 instead of 1. With 1 packet at a time, the blocks were enough for everyone at low load and all classes had the same delay. With bursts of 8, two users sending in the same 1 ms need 16 blocks and only 12 exist, so the weights matter even at low load. The average load stays the same.
+- `RadioSch.ned`, `user.ned`: new `maxSimTime` = 10000 × `sendIaTime` at load 0.9 (about 74 s for `Weighted`), instead of a fixed 40 s.
+- `plot_delay.py`: the graph displays all the simulation settings, read from the result files. It is saved as `delay_vs_load_burst.png`; the old graph is kept.
+
+The sections below describe the first version (30 channels, 1 packet, 40 s).
 
 ## RadioSch.ned
 - `usersCount` has a default of 3.

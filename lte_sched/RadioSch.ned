@@ -24,7 +24,16 @@ int usersCount = default(3);
 int nrOfChannels = default(30);                     // B, number of radio channels
 double schedulingPeriod @unit(ms) = default(1ms);   // TB, one scheduling cycle
 double load = default(0.5);                         // network load, between 0 and 1
-int nrPackets = default(1);                         // packets per generation event
+// CHANGE: 8 packets per generation event instead of 1, to see the effect of bursty traffic.
+// With 1 packet at a time the traffic is smooth: at low load the blocks are enough in almost every cycle,
+// all queues empty, and HP, MP and LP users get the same delay (the weights are never used).
+// With 8 packets at once, two users sending in the same 1 ms need 16 blocks and only 12 exist,
+// so some packets must wait and the weights decide whose, even when the load is low.
+// The average load does not change: sendIaTime below also grows 8 times.
+int nrPackets = default(8);
+// CHANGE: new parameter, when the simulation stops: 10000 * sendIaTime, with sendIaTime taken at load 0.9.
+// It replaces the fixed 40s, so the run length follows the number of users, packets and channels.
+double maxSimTime @unit(s) = default(10000 * usersCount * nrPackets * schedulingPeriod / (0.9 * nrOfChannels));
 
 submodules:
 scheduler: Scheduler {
@@ -41,6 +50,8 @@ user[usersCount]: User {
     nrPackets = parent.nrPackets;
     sendIaTime = parent.usersCount * parent.nrPackets * parent.schedulingPeriod
                  / (parent.load * parent.nrOfChannels);
+    // CHANGE: every user gets the stop time from the network.
+    maxSimTime = parent.maxSimTime;
 //@display("p=40,120");
 }
 connections: 
